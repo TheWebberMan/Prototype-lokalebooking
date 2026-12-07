@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EK Lokaler – Find og book lokale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Ikon-sprite (Lucide-stil, 24×24, stroke) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+
+<!-- ============ Header ============ -->
+<header class="topbar">
+  <a class="brand" href="#find"><svg class="icon"><use href="#i-leaf"/></svg>EK Lokaler</a>
+  <nav class="mainnav" aria-label="Hovedmenu">
+    <a href="#find" aria-current="page">Find lokale</a>
+    <a href="#mine">Mine bookinger</a>
+  </nav>
+  <div class="topbar__end">
+    <button class="btn-voice" type="button" data-open="voice-dialog">
+      <svg class="icon"><use href="#i-mic"/></svg><span>Book med stemmen</span>
+    </button>
+    <span class="role-pill">Underviser</span>
+    <button class="avatar" type="button" aria-label="Profil: Emma Sørensen">ES</button>
+  </div>
+</header>
+
+<main>
+<!-- ================================================================
+     D1 · Find og vælg lokale
+     ================================================================ -->
+<div id="find">
+
+  <!-- Filtre i én linje -->
+  <section class="filterbar" aria-label="Filtre">
+    <form class="filters" id="filters" onsubmit="return false">
+
+      <details class="filter" name="filter" data-single>
+        <summary>
+          <svg class="icon"><use href="#i-calendar"/></svg>
+          <span data-value>Man. 7. dec · 10–12</span>
+          <svg class="icon chev"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="pop">
+          <div class="pop__grid">
+            <div>
+              <div class="pop__title">Dag</div>
+              <label class="opt"><input type="radio" name="dag" value="2026-12-07" checked> Man. 7. dec</label>
+              <label class="opt"><input type="radio" name="dag" value="2026-12-08"> Tir. 8. dec</label>
+              <label class="opt"><input type="radio" name="dag" value="2026-12-09"> Ons. 9. dec</label>
+              <label class="opt"><input type="radio" name="dag" value="2026-12-10"> Tor. 10. dec</label>
+              <label class="opt"><input type="radio" name="dag" value="2026-12-11"> Fre. 11. dec</label>
+            </div>
+            <div>
+              <div class="pop__title">Tidsrum</div>
+              <label class="opt"><input type="radio" name="tid" value="8-10"> 8–10</label>
+              <label class="opt"><input type="radio" name="tid" value="10-12" checked> 10–12</label>
+              <label class="opt"><input type="radio" name="tid" value="12-14"> 12–14</label>
+              <label class="opt"><input type="radio" name="tid" value="14-16"> 14–16</label>
+              <label class="opt"><input type="radio" name="tid" value="16-18"> 16–18</label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="filter" name="filter" data-single>
+        <summary>
+          <svg class="icon"><use href="#i-users"/></svg>
+          <span data-value>18 personer</span>
+          <svg class="icon chev"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="pop">
+          <div class="pop__title">Antal personer</div>
+          <label class="opt"><input type="radio" name="personer" value="6"> 6 personer</label>
+          <label class="opt"><input type="radio" name="personer" value="12"> 12 personer</label>
+          <label class="opt"><input type="radio" name="personer" value="18" checked> 18 personer</label>
+          <label class="opt"><input type="radio" name="personer" value="24"> 24 personer</label>
+          <label class="opt"><input type="radio" name="personer" value="30"> 30 personer</label>
+        </div>
+      </details>
+
+      <details class="filter" name="filter" data-single>
+        <summary>
+          <svg class="icon"><use href="#i-building"/></svg>
+          <span data-value>Undervisningslokale</span>
+          <svg class="icon chev"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="pop">
+          <div class="pop__title">Lokaletype</div>
+          <label class="opt"><input type="radio" name="type" value="Undervisningslokale" checked> Undervisningslokale</label>
+          <label class="opt"><input type="radio" name="type" value="Grupperum"> Grupperum</label>
+          <label class="opt"><input type="radio" name="type" value="Mødelokale"> Mødelokale</label>
+          <label class="opt"><input type="radio" name="type" value="Auditorium"> Auditorium</label>
+        </div>
+      </details>
+
+      <details class="filter filter--multi" name="filter">
+        <summary>
+          <svg class="icon"><use href="#i-monitor"/></svg>
+          Udstyr <span class="count" data-count>2</span>
+          <svg class="icon chev"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="pop">
+          <div class="pop__title">Udstyr</div>
+          <label class="opt"><input type="checkbox" id="f-projektor" checked> Projektor</label>
+          <label class="opt"><input type="checkbox" id="f-whiteboard" checked> Whiteboard</label>
+          <label class="opt"><input type="checkbox" id="f-skaerm"> Storskærm</label>
+          <label class="opt"><input type="checkbox" id="f-video"> Videokonference</label>
+          <label class="opt"><input type="checkbox" id="f-lyd"> Højttalere</label>
+        </div>
+      </details>
+
+      <details class="filter filter--multi" name="filter">
+        <summary>
+          <svg class="icon"><use href="#i-a11y"/></svg>
+          Tilgængelighed <span class="count" data-count>3</span>
+          <svg class="icon chev"><use href="#i-chev"/></svg>
+        </summary>
+        <div class="pop">
+          <div class="pop__title">Tilgængelighed</div>
+          <label class="opt"><input type="checkbox" id="f-niveaufri" checked> Niveaufri adgang</label>
+          <label class="opt"><input type="checkbox" id="f-doere" checked> Brede døre</label>
+          <label class="opt"><input type="checkbox" id="f-elevator" checked> Tæt på elevator</label>
+          <label class="opt"><input type="checkbox" id="f-teleslynge"> Teleslynge</label>
+          <label class="opt"><input type="checkbox" id="f-haeve"> Hæve-sænkebord</label>
+        </div>
+      </details>
+
+      <details class="calm" name="filter">
+        <summary><svg class="icon"><use href="#i-leaf"/></svg>Roligt tidspunkt på campus</summary>
+        <div class="pop">
+          <strong>Tirsdag 8–10 er campus roligst</strong>
+          <p>Der er 60 % færre bookinger end mandag formiddag. Samler vi undervisningen dér, kan Bygning C holdes lukket.</p>
+          <div class="meter" aria-hidden="true">
+            <span style="height:85%"></span><span class="is-low" style="height:30%"></span><span style="height:65%"></span><span style="height:90%"></span><span style="height:55%"></span>
+          </div>
+          <div class="meter-labels" aria-hidden="true"><span>Man</span><span>Tir</span><span>Ons</span><span>Tor</span><span>Fre</span></div>
+          <button class="btn btn--ghost" type="button" style="height:40px;width:100%;font-size:14px" data-calm>Vælg tir. 8. dec · 8–10</button>
+        </div>
+      </details>
+    </form>
+
+    <!-- Valgte filtre som chips: klik fjerner (ren CSS – chippen er en label til checkboxen) -->
+    <div class="chips" aria-label="Valgte filtre">
+      <label class="chip" for="f-projektor">Projektor <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-whiteboard">Whiteboard <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-skaerm">Storskærm <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-video">Videokonference <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-lyd">Højttalere <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-niveaufri">Niveaufri adgang <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-doere">Brede døre <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-elevator">Tæt på elevator <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-teleslynge">Teleslynge <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <label class="chip" for="f-haeve">Hæve-sænkebord <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
+      <button class="clear-all" type="button" data-clear>Ryd alle</button>
+      <span class="chips-empty">Ingen krav til udstyr eller tilgængelighed.</span>
+    </div>
+  </section>
+
+  <!-- Forslag + detaljer -->
+  <section class="results">
+    <div>
+      <div class="list-head">
+        <h1>3 bedste forslag</h1>
+        <p>Alle i Bygning A, så Bygning C kan holdes lukket.</p>
+      </div>
+
+      <fieldset class="rooms">
+        <legend class="sr-only">Vælg lokale</legend>
+
+        <label class="room">
+          <input type="radio" name="room" id="r-a214" checked
+                 data-name="A2.14 Grupperum Lys" data-code="a214" data-place="Bygning A, 2. sal"
+                 data-eco="Rigtig størrelse og samlet med andre bookinger i Bygning A.">
+          <span class="badge"><svg class="icon icon--xs"><use href="#i-check"/></svg>Bedste match</span>
+          <div class="room__name">A2.14 Grupperum Lys</div>
+          <div class="room__meta">2. sal · 20 pladser · 15 m fra elevator</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>9/10</b></span>
+            <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>9/10</b></span>
+          </div>
+        </label>
+
+        <label class="room">
+          <input type="radio" name="room" id="r-a105"
+                 data-name="A1.05 Undervisningslokale" data-code="a105" data-place="Bygning A, stueplan"
+                 data-eco="Samlet med andre bookinger i Bygning A.">
+          <div class="room__name">A1.05 Undervisningslokale</div>
+          <div class="room__meta">Stueplan · 24 pladser · niveaufri indgang</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>10/10</b></span>
+            <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>7/10</b></span>
+          </div>
+        </label>
+
+        <label class="room">
+          <input type="radio" name="room" id="r-a208"
+                 data-name="A2.08 Projektrum" data-code="a208" data-place="Bygning A, 2. sal"
+                 data-eco="Rigtig størrelse og samlet med andre bookinger i Bygning A.">
+          <div class="room__name">A2.08 Projektrum</div>
+          <div class="room__meta">2. sal · 22 pladser · 30 m fra elevator</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>8/10</b></span>
+            <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>8/10</b></span>
+          </div>
+        </label>
+
+        <!-- De øvrige 3 lokaler (vises med "Vis alle 6 lokaler") -->
+        <label class="room room--extra">
+          <input type="radio" name="room" id="r-a302"
+                 data-name="A3.02 Seminarrum" data-code="a302" data-place="Bygning A, 3. sal"
+                 data-eco="Samlet med andre bookinger i Bygning A.">
+          <div class="room__name">A3.02 Seminarrum</div>
+          <div class="room__meta">3. sal · 20 pladser · 10 m fra elevator</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>8/10</b></span>
+            <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>6/10</b></span>
+          </div>
+        </label>
+
+        <label class="room room--extra">
+          <input type="radio" name="room" id="r-b003"
+                 data-name="B0.03 Studie" data-code="b003" data-place="Bygning B, stueplan"
+                 data-eco="Bygning B er allerede åben i dette tidsrum." data-eco-type="eco">
+          <div class="room__name">B0.03 Studie</div>
+          <div class="room__meta">Stueplan · 18 pladser · niveaufri indgang</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>9/10</b></span>
+            <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>6/10</b></span>
+          </div>
+        </label>
+
+        <label class="room room--extra">
+          <input type="radio" name="room" id="r-c110"
+                 data-name="C1.10 Undervisningslokale" data-code="c110" data-place="Bygning C, 1. sal"
+                 data-eco="Bygning C skal åbnes alene for denne booking." data-eco-type="warn">
+          <div class="room__name">C1.10 Undervisningslokale</div>
+          <div class="room__meta">1. sal · 28 pladser · 40 m fra elevator</div>
+          <div class="tags">
+            <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>7/10</b></span>
+            <span class="tag tag--warn"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>4/10</b></span>
+          </div>
+        </label>
+      </fieldset>
+
+      <input type="checkbox" id="show-all">
+      <label class="more-link" for="show-all"><span class="more">Vis alle 6 lokaler</span><span class="less">Vis kun de 3 bedste</span></label>
+    </div>
+
+    <!-- ===== Detaljepaneler (det valgte vises via :has) ===== -->
+    <div>
+      <article class="detail" id="d-a214" aria-labelledby="h-a214">
+        <h2 id="h-a214">A2.14 Grupperum Lys</h2>
+        <p class="detail__meta">Bygning A · 2. sal · 20 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>9/10</b></span>
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>9/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Projektor med HDMI og trådløs deling</span><span>Whiteboard · 20 stole, flytbare borde</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri adgang, 15 m fra elevator 2</span><span>Dørbredde 90 cm, automatisk døråbner</span><span>Hæve-sænkebord og teleslynge</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>Naturligt lys det meste af dagen</span><span>LED-lys og bevægelsessensor</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+
+      <article class="detail" id="d-a105" aria-labelledby="h-a105">
+        <h2 id="h-a105">A1.05 Undervisningslokale</h2>
+        <p class="detail__meta">Bygning A · Stueplan · 24 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>10/10</b></span>
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>7/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Projektor med HDMI</span><span>Whiteboard · 24 stole, faste borde</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri indgang direkte fra gården</span><span>Dørbredde 100 cm, automatisk døråbner</span><span>Teleslynge og handicaptoilet på gangen</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>Nordvendt – kræver lys det meste af dagen</span><span>LED-lys og bevægelsessensor</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+
+      <article class="detail" id="d-a208" aria-labelledby="h-a208">
+        <h2 id="h-a208">A2.08 Projektrum</h2>
+        <p class="detail__meta">Bygning A · 2. sal · 22 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>8/10</b></span>
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>8/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Projektor og storskærm med trådløs deling</span><span>2 whiteboards · 22 stole, gruppeborde</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri adgang, 30 m fra elevator 2</span><span>Dørbredde 90 cm, manuel dør</span><span>Hæve-sænkebord</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>Naturligt lys fra to sider</span><span>LED-lys og behovsstyret ventilation</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+
+      <article class="detail" id="d-a302" aria-labelledby="h-a302">
+        <h2 id="h-a302">A3.02 Seminarrum</h2>
+        <p class="detail__meta">Bygning A · 3. sal · 20 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>8/10</b></span>
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>6/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Projektor med HDMI</span><span>Whiteboard · 20 stole i U-opstilling</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri adgang, 10 m fra elevator 1</span><span>Dørbredde 85 cm, manuel dør</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>Ældre ventilationsanlæg</span><span>LED-lys</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+
+      <article class="detail" id="d-b003" aria-labelledby="h-b003">
+        <h2 id="h-b003">B0.03 Studie</h2>
+        <p class="detail__meta">Bygning B · Stueplan · 18 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>9/10</b></span>
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>6/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Storskærm og videokonference</span><span>Whiteboard-væg · 18 stole, flytbare borde</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri indgang fra parkeringen</span><span>Dørbredde 100 cm, automatisk døråbner</span><span>Teleslynge</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>Ingen dagslys – lys tændt hele dagen</span><span>LED-lys og bevægelsessensor</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+
+      <article class="detail" id="d-c110" aria-labelledby="h-c110">
+        <h2 id="h-c110">C1.10 Undervisningslokale</h2>
+        <p class="detail__meta">Bygning C · 1. sal · 28 pladser</p>
+        <div class="tags">
+          <span class="tag tag--a11y"><svg class="icon"><use href="#i-a11y"/></svg>Tilgængelighed <b>7/10</b></span>
+          <span class="tag tag--warn"><svg class="icon"><use href="#i-leaf"/></svg>Miljø <b>4/10</b></span>
+        </div>
+        <dl class="facts">
+          <div><dt>Udstyr</dt><dd><span>Projektor med HDMI</span><span>Whiteboard · 28 stole, faste borde</span></dd></div>
+          <div><dt>Tilgængelighed</dt><dd><span>Niveaufri adgang, 40 m fra elevator 3</span><span>Dørbredde 90 cm, manuel dør</span></dd></div>
+          <div><dt>Bæredygtighed</dt><dd><span>For stort til 18 personer</span><span>Bygning C er ellers lukket mandag formiddag</span></dd></div>
+        </dl>
+        <div class="detail__actions">
+          <button class="link-btn" type="button" data-open="report-dialog">Rapportér et problem</button>
+          <button class="btn btn--primary" type="button" data-book>Book lokalet</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================
+     Mine bookinger
+     ================================================================ -->
+<section id="mine" class="mine" aria-labelledby="h-mine">
+  <h1 id="h-mine">Mine bookinger</h1>
+  <p>Husk at tjekke ind senest 15 minutter efter start – ellers frigives lokalet automatisk.</p>
+  <div class="bookings" id="bookings">
+    <article class="booking">
+      <div>
+        <h3>B0.03 Studie</h3>
+        <p>Tor. 10. dec · 13–15 · 12 personer · Bygning B, stueplan</p>
+        <div class="tags">
+          <span class="tag tag--eco"><svg class="icon"><use href="#i-clock"/></svg>Tjek ind senest 13:15</span>
+        </div>
+      </div>
+      <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+    </article>
+  </div>
+</section>
+</main>
+
+<!-- ================================================================
+     D2 · Book og bekræft (native <dialog>: fokus fanges, Esc lukker)
+     ================================================================ -->
+<dialog id="book-dialog" aria-labelledby="book-title">
+  <form method="dialog" class="step-form" id="book-form">
+    <div class="dlg-head">
+      <div>
+        <h2 id="book-title">Book <span data-f="name">A2.14 Grupperum Lys</span></h2>
+        <p data-f="sub">Man. 7. dec · 10–12 · 18 personer · Bygning A, 2. sal</p>
+      </div>
+      <button class="close" value="cancel" formnovalidate aria-label="Luk"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+
+    <span class="dlg-label" id="lbl-rep">Gentagelse</span>
+    <fieldset class="seg" aria-labelledby="lbl-rep">
+      <label><input type="radio" name="rep" value="once"><svg class="icon icon--sm"><use href="#i-check"/></svg>Én gang</label>
+      <label><input type="radio" name="rep" value="weekly" checked><svg class="icon icon--sm"><use href="#i-check"/></svg>Hver uge</label>
+      <label><input type="radio" name="rep" value="biweekly"><svg class="icon icon--sm"><use href="#i-check"/></svg>Hver 14. dag</label>
+    </fieldset>
+    <p class="seg-note" data-f="rep" aria-live="polite">12 mandage frem til 22. feb.</p>
+
+    <span class="dlg-label">Del med holdet</span>
+    <div class="share">
+      <output data-f="link">lokaler.ek.dk/b/a214-mandag</output>
+      <button class="btn-share" type="button" data-share><svg class="icon icon--sm"><use href="#i-share"/></svg><span>Del link</span></button>
+    </div>
+
+    <ul class="notes">
+      <li><svg class="icon"><use href="#i-clock"/></svg><span>Tjek ind senest <span data-f="checkin">10:15</span>, ellers frigives lokalet automatisk.</span></li>
+      <li class="eco" data-f="eco-li"><svg class="icon"><use href="#i-leaf"/></svg><span data-f="eco">Rigtig størrelse og samlet med andre bookinger i Bygning A.</span></li>
+    </ul>
+
+    <div class="dlg-actions">
+      <button class="btn btn--ghost" value="cancel" formnovalidate>Annuller</button>
+      <button class="btn btn--primary" type="button" data-confirm>Bekræft booking</button>
+    </div>
+  </form>
+
+  <div class="step-done" role="status">
+    <div class="done-icon"><svg class="icon"><use href="#i-check"/></svg></div>
+    <h2><span data-f="name">A2.14 Grupperum Lys</span> er booket</h2>
+    <p>Du får en kvittering i Outlook, og holdet kan åbne linket.</p>
+    <dl class="receipt">
+      <dt>Hvornår</dt><dd data-f="when"></dd>
+      <dt>Gentagelse</dt><dd data-f="rep2"></dd>
+      <dt>Tjek ind</dt><dd>Senest <span data-f="checkin">10:15</span></dd>
+    </dl>
+    <div class="dlg-actions">
+      <button class="btn btn--ghost" type="button" data-close>Luk</button>
+      <a class="btn btn--primary" href="#mine" data-close style="text-decoration:none">Se mine bookinger</a>
+    </div>
+  </div>
+</dialog>
+
+<!-- Book med stemmen -->
+<dialog id="voice-dialog" aria-labelledby="voice-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="voice-title">Book med stemmen</h2>
+      <p>Sig hvornår, hvor mange og hvad I skal bruge.</p>
+    </div>
+    <button class="close" type="button" data-close aria-label="Luk"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="voice-orb" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></div>
+  <p class="transcript" id="transcript" aria-live="polite"></p>
+  <div class="dlg-actions">
+    <button class="btn btn--ghost" type="button" data-close>Annuller</button>
+    <button class="btn btn--primary" type="button" data-voice-use>Vis forslag</button>
+  </div>
+</dialog>
+
+<!-- Rapportér et problem -->
+<dialog id="report-dialog" aria-labelledby="report-title">
+  <form method="dialog" id="report-form">
+    <div class="dlg-head">
+      <div>
+        <h2 id="report-title">Rapportér et problem</h2>
+        <p data-f="name">A2.14 Grupperum Lys</p>
+      </div>
+      <button class="close" value="cancel" formnovalidate aria-label="Luk"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <label class="field">
+      <span class="dlg-label" style="margin-bottom:0">Hvad drejer det sig om?</span>
+      <select name="kategori">
+        <option>Udstyr virker ikke</option>
+        <option>Tilgængelighed (dør, elevator, rampe)</option>
+        <option>Rengøring</option>
+        <option>Indeklima (varme, luft, lys)</option>
+        <option>Andet</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="dlg-label" style="margin-bottom:0">Beskriv kort</span>
+      <textarea name="tekst" required placeholder="Fx: Projektoren tænder ikke via HDMI."></textarea>
+    </label>
+    <div class="dlg-actions">
+      <button class="btn btn--ghost" value="cancel" formnovalidate>Annuller</button>
+      <button class="btn btn--primary" value="send">Send til Facility</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span></span></div>
+
+<template id="booking-tpl">
+  <article class="booking booking--new">
+    <div>
+      <h3 data-t="name"></h3>
+      <p data-t="meta"></p>
+      <div class="tags">
+        <span class="tag tag--eco"><svg class="icon"><use href="#i-clock"/></svg><span data-t="checkin"></span></span>
+        <span class="tag tag--a11y" data-t="rep"></span>
+      </div>
+    </div>
+    <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+  </article>
+</template>
+
+</body>
+</html>
