@@ -99,7 +99,7 @@
       <details class="filter filter--time" name="filter">
         <summary>
           <svg class="icon"><use href="#i-clock"/></svg>
-          <span class="filter__label" id="time-value">08:00–09:00</span>
+          <span class="filter__label" id="time-value">09:00–10:00</span>
           <svg class="icon chev"><use href="#i-chev"/></svg>
         </summary>
         <div class="pop schedule" id="schedule">
@@ -107,7 +107,7 @@
             <div class="schedule-field">
               <label for="booking-start">Starttid</label>
               <div class="time-controls">
-                <input type="text" id="booking-start" name="start" value="08:00" placeholder="TT:MM"
+                <input type="text" id="booking-start" name="start" value="09:00" placeholder="TT:MM"
                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 <div class="time-controls__steps">
                   <button type="button" data-hour="1" aria-label="Starttid en time frem">▴</button>
@@ -118,7 +118,7 @@
             <div class="schedule-field">
               <label for="booking-slut">Sluttid</label>
               <div class="time-controls">
-                <input type="text" id="booking-slut" name="slut" value="09:00" placeholder="TT:MM"
+                <input type="text" id="booking-slut" name="slut" value="10:00" placeholder="TT:MM"
                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 <div class="time-controls__steps">
                   <button type="button" data-hour="1" aria-label="Sluttid en time frem">▴</button>
@@ -323,11 +323,14 @@
         <h3>B0.03 Studie</h3>
         <p>Tor. 10. dec · 13–15 · 12 personer · Bygning B, stueplan</p>
         <div class="tags">
-          <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg>Tjek ind senest 13:15</span>
+          <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg><span data-t="checkin">Tjek ind senest 13:15</span></span>
         </div>
       </div>
       <div class="action-stack">
-        <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+        <div class="action-row">
+          <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+          <button class="btn btn--primary" type="button" data-checkin>Tjek ind</button>
+        </div>
         <button class="link-btn" type="button" data-report>Rapportér et problem</button>
       </div>
     </article>
@@ -378,6 +381,7 @@
   </form>
 
   <div class="step-done" role="status">
+    <button class="close step-done__close" type="button" data-close aria-label="Luk"><svg class="icon"><use href="#i-x"/></svg></button>
     <div class="done-icon"><svg class="icon"><use href="#i-check"/></svg></div>
     <h2><span data-f="name">A2.14 Grupperum Lys</span> er booket</h2>
     <p>Du får en kvittering i Outlook, og holdet kan åbne linket.</p>
@@ -386,9 +390,11 @@
       <dt>Gentagelse</dt><dd data-f="rep2"></dd>
       <dt>Tjek ind</dt><dd>Senest <span data-f="checkin">10:15</span></dd>
     </dl>
-    <div class="dlg-actions">
-      <button class="btn btn--ghost" type="button" data-close>Luk</button>
-      <a class="btn btn--primary" href="#mine" data-close style="text-decoration:none">Se mine bookinger</a>
+    <!-- Kun ved grupperum -->
+    <p class="checkin-note" data-group-alert hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+      <span>Tjek ind senest 15 minutter efter start ved at scanne QR-koden i lokalet eller under "Mine bookinger". Husk også at tjekke ud, når I forlader lokalet.</span>
+    </p>
     </div>
   </div>
 </dialog>
@@ -437,7 +443,10 @@
       </div>
     </div>
     <div class="action-stack">
-      <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+      <div class="action-row">
+        <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+        <button class="btn btn--primary" type="button" data-checkin>Tjek ind</button>
+      </div>
       <button class="link-btn" type="button" data-report>Rapportér et problem</button>
     </div>
   </article>

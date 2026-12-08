@@ -265,6 +265,12 @@ roomList.addEventListener('change', e => {
   if (e.target.name !== 'room') return;
   selectedRoom = matches.find(room => room.code === e.target.value);
   renderDetail(selectedRoom);
+  // Når detaljepanelet ligger under listen (mobil/tablet), scroll ned til det
+  if (matchMedia('(max-width: 1100px)').matches) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Næste frame, så browserens eget fokus-scroll i listen ikke afbryder det
+    requestAnimationFrame(() => detail.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+  }
 });
 
 /* ---------- Booking-dialog (D2) ---------- */
@@ -314,6 +320,8 @@ $$('[data-book]').forEach(b => b.addEventListener('click', e => {
     return;
   }
   dlg.classList.remove('is-done');
+  // Tjek ind/ud-påmindelse i kvitteringen gælder kun grupperum
+  $('[data-group-alert]').hidden = selectedRoom?.type !== 'Grupperum';
   // Starter altid på "Én gang" (intet forvalgt interval); elever kan kun vælge det
   $('#book-form').rep.value = 'once';
   fillDialog();
@@ -349,7 +357,7 @@ $('[data-confirm]').addEventListener('click', () => {
   $('[data-t="rep"]', card).textContent = rc.short;
   $('#bookings').prepend(card);
   dlg.classList.add('is-done');
-  $('.step-done [data-close]').focus();
+  $('.step-done__close').focus();
   renderRooms();
 });
 
@@ -384,7 +392,30 @@ $('#bookings').addEventListener('click', e => {
   bookings.delete(card.dataset.bookingId);
   renderRooms();
   b.disabled = true; b.textContent = 'Annulleret';
+  $('[data-checkin]', card).disabled = true;
   toast('Bookingen er annulleret, og lokalet er frigivet.');
+});
+// Tjek ind → Tjek ud → Tjekket ud (kun visuelt i prototypen)
+$('#bookings').addEventListener('click', e => {
+  const b = e.target.closest('[data-checkin]');
+  if (!b) return;
+  const card = b.closest('.booking');
+  const now = new Date().toTimeString().slice(0, 5);
+  const label = $('[data-t="checkin"]', card);
+  if (!card.classList.contains('is-checked-in')) {
+    card.classList.add('is-checked-in');
+    $('.tag--checkin', card).classList.add('tag--done');
+    label.textContent = `Tjekket ind kl. ${now}`;
+    b.textContent = 'Tjek ud';
+    b.classList.replace('btn--primary', 'btn--ghost');
+    $('[data-cancel]', card).disabled = true;
+    toast('Du er tjekket ind. Husk at tjekke ud, når I går.');
+  } else {
+    label.textContent = `Tjekket ud kl. ${now}`;
+    b.textContent = 'Tjekket ud';
+    b.disabled = true;
+    toast('Du er tjekket ud, og lokalet er frigivet.');
+  }
 });
 function syncNav() {
   const mine = location.hash === '#mine';
