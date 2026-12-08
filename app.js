@@ -217,7 +217,7 @@ function renderRooms() {
   const valid = [start, slut, personer].every(input => input.validity.valid);
   const criteria = $$('.filter--multi input:checked').map(input => input.id.slice(2));
   matches = valid
-    ? matchingRooms(bookingSlot(selectedDate()), personer.valueAsNumber, filters.elements.type.value, criteria)
+    ? matchingRooms(bookingSlot(selectedDate()), personer.valueAsNumber, isStudent ? STUDENT_ROOM_TYPE : filters.elements.type.value, criteria)
     : [];
   selectedRoom = matches.includes(selectedRoom) ? selectedRoom : matches[0];
   roomList.innerHTML = matches.map((room, index) => `
@@ -403,5 +403,23 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
 }
 
-syncFilters();
-syncNav();
+/* ---------- Bruger og rolle (fra login) ---------- */
+function applyRole() {
+  $('#role-pill').textContent = isStudent ? 'Elev' : 'Underviser';
+  $('#avatar').textContent = currentUser.initials;
+  $('#avatar').title = currentUser.name;
+  if (!isStudent) return;
+  // Elever må kun booke grupperum: lås lokaletype-filteret
+  filters.elements.type.value = STUDENT_ROOM_TYPE;
+  $$('input[name="type"]', filters).forEach(input => (input.disabled = input.value !== STUDENT_ROOM_TYPE));
+}
+$('[data-logout]').addEventListener('click', () => {
+  sessionStorage.removeItem('ekUser');
+  location.href = 'login.html';
+});
+
+if (currentUser) {
+  applyRole();
+  syncFilters();
+  syncNav();
+}

@@ -603,3 +603,50 @@ dialog[open] { animation: pop-in .18s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------
+   Roller: elev kan kun vælge grupperum
+   --------------------------------------------------------- */
+.student-note { display: none; padding: 0 10px 6px; font-size: 13px; color: var(--muted); }
+[data-role="student"] .student-note { display: block; }
+[data-role="student"] .opt:has(input[name="type"]:disabled) { display: none; }
+.logout { font-size: 14px; margin-left: 4px; }
+
+/* ---------------------------------------------------------
+   Login
+   --------------------------------------------------------- */
+.login-page { align-items: center; justify-content: center; padding: 40px 16px; }
+.login { width: min(420px, 100%); flex: none; display: grid; gap: 20px; align-content: start; }
+.login__brand {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 20px; font-weight: 700; letter-spacing: -.01em;
+}
+.login__brand .icon { width: 26px; height: 26px; color: var(--green-900); stroke-width: 1.8; }
+.login__card {
+  display: grid; gap: 16px;
+  padding: 36px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.login__card h1 { font-size: 24px; font-weight: 700; letter-spacing: -.015em; }
+.login__sub { font-size: 15px; color: var(--muted); margin-top: -10px; }
+.login__card .dlg-label { margin: 0; }
+.login__card input {
+  width: 100%; height: 48px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-btn); background: var(--white);
+}
+.login__card input:focus-visible { border-color: var(--green-900); }
+.login__card .btn { width: 100%; margin-top: 4px; }
+.login__error {
+  padding: 10px 14px; border-radius: var(--radius-btn);
+  background: #fdecea; color: #9b1c1c; font-size: 14px; font-weight: 500;
+}
+.login__demo {
+  padding: 16px 18px; font-size: 14px; color: var(--muted);
+  border: 1px dashed var(--line); border-radius: var(--radius-card);
+}
+.login__demo strong { color: var(--ink); font-weight: 600; }
+.login__demo dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 8px; }
+.login__demo dt { font-weight: 500; }
+.login__demo code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }

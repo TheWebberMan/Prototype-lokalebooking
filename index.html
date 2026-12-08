@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="auth.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="rooms.js" defer></script>
   <script src="app.js" defer></script>
@@ -55,8 +56,9 @@
     <button class="btn-voice" type="button" data-open="voice-dialog">
       <svg class="icon"><use href="#i-mic"/></svg><span>Book med stemmen</span>
     </button>
-    <span class="role-pill">Underviser</span>
-    <button class="avatar" type="button" aria-label="Profil: Emma Sørensen">ES</button>
+    <span class="role-pill" id="role-pill">Underviser</span>
+    <span class="avatar" id="avatar" title="Emma Sørensen">ES</span>
+    <button class="link-btn logout" type="button" data-logout>Log ud</button>
   </div>
 </header>
 
@@ -147,6 +149,7 @@
         </summary>
         <div class="pop">
           <div class="pop__title">Lokaletype</div>
+          <p class="student-note">Som elev kan du booke grupperum.</p>
           <label class="opt"><input type="radio" name="type" value="" checked> Alle lokaletyper</label>
           <label class="opt"><input type="radio" name="type" value="Undervisningslokale"> Undervisningslokale</label>
           <label class="opt"><input type="radio" name="type" value="Grupperum"> Grupperum</label>
