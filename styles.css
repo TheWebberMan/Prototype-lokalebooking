@@ -13,7 +13,7 @@
   --blue-700:  #1f5aa6;      /* tilgængeligheds-tag tekst */
   --blue-100:  #e7effa;      /* tilgængeligheds-tag baggrund */
 
-  --ink:    #18201b;
+  --ink:    #0e100f;
   --muted:  #4e5a53;
   --line:   #d5dbd6;
   --canvas: #f5f6f2;
@@ -670,26 +670,26 @@ dialog[open] { animation: pop-in .18s ease-out; }
 [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
 /* ---------------------------------------------------------
-   Dark mode – samme grønne identitet, mørke flader
+   Dark mode – sorte og neutrale flader
    --------------------------------------------------------- */
 :root[data-theme="dark"] {
   --green-900: #66cda2;       /* lys grøn: knapper og links på mørk baggrund */
   --green-700: #93e0b6;
   --green-600: #86d2ab;
   --green-300: #5fae8a;
-  --green-100: #18301f;
-  --green-50:  #172a20;
+  --green-100: #161616;
+  --green-50:  #121212;
   --blue-700:  #b0d2fa;
-  --blue-100:  #172538;
+  --blue-100:  #161616;
 
-  --ink:    #f2f6f3;
-  --muted:  #c0cac4;
-  --line:   #64716a;      /* kanter: mindst 3:1 mod flader (WCAG 1.4.11) */
-  --canvas: #111613;
-  --white:  #1a211d;
-  --on-primary: #020a06;      /* næsten sort tekst på lysegrønne knapper (ca. 10:1) */
+  --ink:    #f2f2f2;
+  --muted:  #bfbfbf;
+  --line:   #666666;
+  --canvas: #000000;
+  --white:  #0c0c0c;
+  --on-primary: #000000;
   --primary-hover: #80d9b3;
-  --hover:  #252e29;
+  --hover:  #1a1a1a;
   --danger: #ffa59d;
   --danger-bg: #341a18;
 
@@ -700,7 +700,7 @@ dialog[open] { animation: pop-in .18s ease-out; }
 [data-theme="dark"] dialog::backdrop { background: rgba(0, 0, 0, .6); }
 [data-theme="dark"] .filter > summary:hover,
 [data-theme="dark"] .room:hover,
-[data-theme="dark"] .seg label:hover { border-color: #8a978f; }
+[data-theme="dark"] .seg label:hover { border-color: #888888; }
 [data-theme="dark"] .tag--warn { background: #33250f; color: #f7c48e; }
 [data-theme="dark"] .notes li.warn { color: #f7c48e; }
 [data-theme="dark"] .room__meta,
