@@ -109,7 +109,7 @@ ul { list-style: none; }
   border-bottom: 1px solid var(--line);
   padding: 44px var(--pad-x) 16px;
 }
-.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
 .filter { position: relative; }
 .filter > summary {
@@ -222,16 +222,18 @@ ul { list-style: none; }
 /* Rolig tidspunkt */
 .calm { margin-left: auto; position: relative; }
 .calm > summary {
-  list-style: none; cursor: pointer;
-  height: 32px; padding: 0 12px;
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--green-100); color: var(--green-700);
-  border-radius: 6px; font-size: 13.5px; font-weight: 500;
+  list-style: none; cursor: pointer; user-select: none;
+  height: 44px; padding: 0 11px;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--green-50); color: var(--green-900);
+  border: 1.5px solid var(--green-900); border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  transition: background-color .15s;
 }
+.calm > summary:hover, .calm[open] > summary { background: var(--green-100); }
 .calm > summary::-webkit-details-marker { display: none; }
 .calm > summary .icon { width: 18px; height: 18px; }
 .calm .pop { left: auto; right: 0; width: 320px; padding: 18px; }
-.calm .pop p { font-size: 14px; color: var(--muted); }
 .calm .pop strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
 .calm .pop .meter { display: flex; gap: 4px; align-items: flex-end; height: 44px; margin: 14px 0 6px; }
 .calm .pop .meter span { flex: 1; background: var(--line); border-radius: 3px 3px 0 0; }
@@ -303,7 +305,9 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
   border-radius: var(--radius-panel);
 }
 .list-head h1 { font-size: 22.5px; font-weight: 700; letter-spacing: -.01em; }
-.list-head p { font-size: 14px; color: var(--green-700); margin-top: 2px; }
+.list-head p { margin-top: 6px; }
+.results-count { display: block; font-size: 18px; font-weight: 700; color: var(--green-700); }
+.list-head p span { display: block; font-size: 15px; color: #000; margin-top: 2px; }
 
 .rooms {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 17px;
@@ -694,7 +698,8 @@ dialog[open] { animation: pop-in .18s ease-out; }
 .login__demo code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
 
 /* Elever kan ikke lave intervalbooking */
-[data-role="student"] .rep-group { display: none; }
+[data-role="student"] .rep-group,
+[data-role="student"] .teacher-only { display: none; }
 
 /* ---------------------------------------------------------
    Dark mode-knap
@@ -745,7 +750,8 @@ dialog[open] { animation: pop-in .18s ease-out; }
 [data-theme="dark"] .tag--warn { background: #33250f; color: #f7c48e; }
 [data-theme="dark"] .notes li.warn { color: #f7c48e; }
 [data-theme="dark"] .room__meta,
-[data-theme="dark"] .detail__meta { color: #fff; }
+[data-theme="dark"] .detail__meta,
+[data-theme="dark"] .list-head p span { color: #fff; }
 [data-theme="dark"] .toast .icon { color: #1e7a46; }
 
 /* ---------------------------------------------------------

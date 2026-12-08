@@ -196,10 +196,9 @@
       </details>
 
       <details class="calm" name="filter">
-        <summary><svg class="icon"><use href="#i-leaf"/></svg>Roligt tidspunkt på campus</summary>
+        <summary><svg class="icon"><use href="#i-clock"/></svg>Se rolige tidspunkter på campus</summary>
         <div class="pop">
           <strong>Tirsdag 8–10 er campus roligst</strong>
-          <p>Der er 60 % færre bookinger end mandag formiddag. Samler vi undervisningen dér, kan Bygning C holdes lukket.</p>
           <div class="meter" aria-hidden="true">
             <span style="height:85%"></span><span class="is-low" style="height:30%"></span><span style="height:65%"></span><span style="height:90%"></span><span style="height:55%"></span>
           </div>
@@ -235,7 +234,7 @@
     <div class="results__overview">
       <div class="list-head">
         <h1>Lokaler</h1>
-        <p id="results-summary" aria-live="polite">Sorteret efter bedste match til dine kriterier</p>
+        <p id="results-summary" aria-live="polite"><strong class="results-count"></strong><span>Sorteret efter bedste match til dine kriterier</span></p>
       </div>
 
       <div class="rooms" role="group" aria-label="Vælg lokale"></div>
@@ -259,6 +258,7 @@
         <dl class="facts"></dl>
         <details class="floor-plan" hidden>
           <summary>Plantegning</summary>
+          <template id="floor-plan-tpl">
           <figure>
             <svg viewBox="0 0 360 328" role="img" aria-labelledby="plan-title plan-description">
               <title id="plan-title">Plantegning af A2.23 Undervisningslokale</title>
@@ -302,6 +302,7 @@
             </svg>
             <figcaption>Eksempel på indretning · ikke målfast</figcaption>
           </figure>
+          </template>
         </details>
       </article>
     </div>
@@ -384,7 +385,7 @@
     <p>Du får en kvittering i Outlook, og holdet kan åbne linket.</p>
     <dl class="receipt">
       <dt>Hvornår</dt><dd data-f="when"></dd>
-      <dt>Gentagelse</dt><dd data-f="rep2"></dd>
+      <dt class="teacher-only">Gentagelse</dt><dd class="teacher-only" data-f="rep2"></dd>
       <dt>Tjek ind</dt><dd>Senest <span data-f="checkin">10:15</span></dd>
     </dl>
     <!-- Kun ved grupperum -->
@@ -436,7 +437,7 @@
       <p data-t="meta"></p>
       <div class="tags">
         <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg><span data-t="checkin"></span></span>
-        <span class="tag tag--a11y" data-t="rep"></span>
+        <span class="tag tag--a11y teacher-only" data-t="rep"></span>
       </div>
     </div>
     <div class="action-stack">

@@ -220,6 +220,11 @@ function renderDetail(room) {
   const floorPlan = $('.floor-plan', detail);
   floorPlan.hidden = room.code !== 'a223';
   if (floorPlan.hidden) floorPlan.open = false;
+  // Lazy: plantegningen sættes først ind i siden, når den åbnes første gang
+  floorPlan.ontoggle ??= () => {
+    const tpl = $('#floor-plan-tpl', floorPlan);
+    if (floorPlan.open && tpl) tpl.replaceWith(tpl.content.cloneNode(true));
+  };
   $('#room-detail-title').textContent = room.name;
   $('.detail__meta', detail).textContent = `${room.place} · ${room.capacity} pladser`;
   $('.detail__time', detail).innerHTML = `${icon('clock')}<span>${slotText()}</span>`;
@@ -257,7 +262,7 @@ function renderRooms() {
   feedback.textContent = valid
     ? 'Ingen ledige lokaler matcher. Prøv et andet tidspunkt eller færre krav.'
     : 'Indtast et gyldigt tidsrum og antal personer for at søge.';
-  $('#results-summary').textContent = `${matches.length} ${matches.length === 1 ? 'lokale' : 'lokaler'} · Sorteret efter bedste match til dine kriterier`;
+  $('.results-count').textContent = `${matches.length} ${matches.length === 1 ? 'ledigt lokale' : 'ledige lokaler'} fundet`;
   renderDetail(selectedRoom);
 }
 
