@@ -127,7 +127,7 @@ $('[data-calm]').addEventListener('click', e => {
 });
 // Luk åbne dropdowns ved klik udenfor
 document.addEventListener('click', e => {
-  $$('#filters details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  $$('#filters details[open], .calm[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
 
 /* ---------- Lokaler og ledighed ---------- */
@@ -448,6 +448,12 @@ function applyRole() {
   // Elever må kun booke grupperum: lås lokaletype-filteret
   filters.elements.type.value = STUDENT_ROOM_TYPE;
   $$('input[name="type"]', filters).forEach(input => (input.disabled = input.value !== STUDENT_ROOM_TYPE));
+  // Fast valg: menuen kan ikke åbnes, da elever kun har én mulighed
+  const typeMenu = $('.filter--type', filters);
+  const typeSummary = $('summary', typeMenu);
+  typeSummary.setAttribute('aria-disabled', 'true');
+  typeSummary.title = 'Som elev kan du kun booke grupperum';
+  typeSummary.addEventListener('click', e => e.preventDefault());
 }
 $('[data-logout]').addEventListener('click', () => {
   sessionStorage.removeItem('ekUser');

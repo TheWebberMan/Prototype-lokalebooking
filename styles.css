@@ -109,7 +109,7 @@ ul { list-style: none; }
   border-bottom: 1px solid var(--line);
   padding: 44px var(--pad-x) 16px;
 }
-.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 
 .filter { position: relative; }
 .filter > summary {
@@ -223,11 +223,11 @@ ul { list-style: none; }
 .calm { margin-left: auto; position: relative; }
 .calm > summary {
   list-style: none; cursor: pointer; user-select: none;
-  height: 44px; padding: 0 11px;
-  display: inline-flex; align-items: center; gap: 5px;
+  height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px;
   background: var(--green-50); color: var(--green-900);
   border: 1.5px solid var(--green-900); border-radius: var(--radius-pill);
-  font-size: 13px; font-weight: 600; white-space: nowrap;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
   transition: background-color .15s;
 }
 .calm > summary:hover, .calm[open] > summary { background: var(--green-100); }
@@ -609,7 +609,6 @@ dialog[open] { animation: pop-in .18s ease-out; }
   .results { grid-template-columns: minmax(0, 1fr); }
   .results__overview { contain: none; grid-template-rows: auto min(29rem, 65vh); }
   .detail { min-height: 0; scroll-margin-top: 16px; }
-  .calm { margin-left: 0; }
 }
 @media (max-width: 760px) {
   :root { --pad-x: 16px; }
@@ -633,7 +632,8 @@ dialog[open] { animation: pop-in .18s ease-out; }
   .filter--date { order: 1; } .filter--time { order: 2; }
   .filter--people { order: 3; } .filter--equip { order: 4; }
   .filter--type { order: 5; flex-basis: 100%; } .filter--a11y { order: 6; flex-basis: 100%; }
-  .calm { order: 7; margin-left: 0; }
+  .calm { order: -1; flex-basis: 100%; margin-bottom: 4px; }
+  .calm > summary { width: 100%; justify-content: center; }
 
   /* Tags i detaljepanelet ombrydes i stedet for at scrolle ud over kanten */
   .detail .room-tags__list { flex-wrap: wrap; overflow: visible; }
@@ -656,6 +656,10 @@ dialog[open] { animation: pop-in .18s ease-out; }
 .student-note { display: none; padding: 0 10px 6px; font-size: 13px; color: var(--muted); }
 [data-role="student"] .student-note { display: block; }
 [data-role="student"] .opt:has(input[name="type"]:disabled) { display: none; }
+/* Elever: lokaletype er låst til Grupperum og vises som et fast valg */
+[data-role="student"] .filter--type > summary { cursor: default; background: var(--canvas); }
+[data-role="student"] .filter.filter--type > summary:hover { border-color: var(--line); }
+[data-role="student"] .filter--type > summary .chev { display: none; }
 .logout { font-size: 14px; margin-left: 4px; }
 
 /* ---------------------------------------------------------
