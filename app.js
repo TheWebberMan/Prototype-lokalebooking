@@ -48,8 +48,13 @@ function syncFilters() {
   note.hidden = !note.textContent;
   const s = state();
   const [peopleBtn, typeBtn] = $$('[data-single] [data-value]');
-  $('#date-value').textContent = fmt(s.date);
-  $('#time-value').textContent = start.validity.valid && slut.validity.valid ? s.time : 'Vælg tid';
+  // Filterknapperne har fast bredde: dato uden årstal og "+1" for næste dag.
+  $('#date-value').textContent = `${cap(DAY[s.date.getDay()])} ${s.date.getDate()}. ${MON[s.date.getMonth()]}`;
+  $('#date-value').title = fmt(s.date);
+  const overnight = minutes(slut) < minutes(start);
+  $('#time-value').textContent = start.validity.valid && slut.validity.valid
+    ? `${start.value}–${slut.value}${overnight ? ' +1' : ''}` : 'Vælg tid';
+  $('#time-value').title = overnight ? `${s.time}` : '';
   peopleBtn.textContent = personer.validity.valid ? s.people : 'Antal personer';
   typeBtn.textContent = filters.elements.type.value || 'Alle lokaletyper';
   $$('.filter--multi').forEach(d => d.querySelector('[data-count]').textContent = $$('input:checked', d).length);
@@ -133,8 +138,12 @@ const minuteLength = 60000;
 const accessFilters = {
   niveaufri: ['level', 'entrance'],
   doere: ['door-width-90', 'door-width-100'],
-  elevator: ['lift-10', 'lift-15'],
-  teleslynge: ['hearing-loop'],
+  elevator: ['lift'],
+  automatiske: ['auto-door'],
+  doeraabner: ['door-opener'],
+  handicaptoilet: ['accessible-wc'],
+  stillezone: ['quiet-zone'],
+  bevaegelse: ['motion'],
   haeve: ['adjustable-table']
 };
 const bookings = new Map([
@@ -179,6 +188,11 @@ function matchingRooms(slot, capacity, type, criteria) {
 }
 
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Den valgte dato og tid fra filtrene, vist på lokalekort og detaljepanel.
+const slotText = () => {
+  const { date, time } = state();
+  return `Ledig ${DAY[date.getDay()]} ${date.getDate()}. ${MON[date.getMonth()]} · ${time}`;
+};
 const featureLabels = keys => keys.map(key => roomFeatures[key][0]);
 
 // Markupinterpolation her bruger kun faste værdier fra rooms.js.
@@ -205,6 +219,7 @@ function renderDetail(room) {
   if (!room) return;
   $('#room-detail-title').textContent = room.name;
   $('.detail__meta', detail).textContent = `${room.place} · ${room.capacity} pladser`;
+  $('.detail__time', detail).innerHTML = `${icon('clock')}<span>${slotText()}</span>`;
   $('.room-tags', detail).innerHTML = tagRows(room, false);
   const fallback = [room.equipment.map(key => equipmentLabels[key]), featureLabels(room.access), featureLabels(room.sustainability)];
   $('.facts', detail).innerHTML = ['Udstyr', 'Tilgængelighed', 'Bæredygtighed'].map((label, index) => {
@@ -220,6 +235,7 @@ function renderRooms() {
     ? matchingRooms(bookingSlot(selectedDate()), personer.valueAsNumber, isStudent ? STUDENT_ROOM_TYPE : filters.elements.type.value, criteria)
     : [];
   selectedRoom = matches.includes(selectedRoom) ? selectedRoom : matches[0];
+  const slot = valid ? slotText() : '';
   roomList.innerHTML = matches.map((room, index) => `
     <label class="room">
       <input type="radio" name="room" value="${room.code}" ${room === selectedRoom ? 'checked' : ''}>
@@ -228,6 +244,7 @@ function renderRooms() {
         ${index === 0 ? `<span class="badge">${icon('check')}Bedste match</span>` : ''}
       </span>
       <span class="room__meta">${room.place} · ${room.capacity} pladser</span>
+      <span class="room__time">${icon('clock')}${slot}</span>
       <span class="room-tags">${tagRows(room, true)}</span>
     </label>`).join('');
   roomList.hidden = !matches.length;
@@ -294,7 +311,8 @@ $$('[data-book]').forEach(b => b.addEventListener('click', e => {
     return;
   }
   dlg.classList.remove('is-done');
-  $('#book-form').rep.value = 'weekly';
+  // Starter altid på "Én gang" (intet forvalgt interval); elever kan kun vælge det
+  $('#book-form').rep.value = 'once';
   fillDialog();
   dlg.showModal();
 }));
@@ -333,11 +351,15 @@ $('[data-confirm]').addEventListener('click', () => {
 });
 
 /* ---------- Generelle dialoger ---------- */
-$$('[data-open]').forEach(b => b.addEventListener('click', () => {
-  if (selectedRoom) set('name', selectedRoom.name, $('#report-dialog'));
-  if (b.dataset.open === 'voice-dialog') startVoice();
-  document.getElementById(b.dataset.open).showModal();
-}));
+// "Rapportér et problem" – både i detaljepanelet og på hver booking under Mine bookinger
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-report]');
+  if (!button) return;
+  const booking = button.closest('.booking');
+  const name = booking ? $('h3', booking).textContent : selectedRoom?.name;
+  if (name) set('name', name, $('#report-dialog'));
+  $('#report-dialog').showModal();
+});
 $$('dialog').forEach(d => {
   d.addEventListener('click', e => {  // klik på baggrunden (uden for boksen) lukker
     const r = d.getBoundingClientRect();
@@ -348,31 +370,6 @@ $$('dialog').forEach(d => {
 $('#report-dialog').addEventListener('close', e => {
   if (e.target.returnValue === 'send') { $('#report-form').reset(); toast('Tak! Facility har modtaget din besked.'); }
   e.target.returnValue = '';
-});
-
-/* ---------- Book med stemmen (demo) ---------- */
-let voiceTimer;
-function startVoice() {
-  const t = $('#transcript');
-  const words = 'Book et lokale mandag klokken 10 til 12 til 18 personer med projektor og niveaufri adgang'.split(' ');
-  let i = 0;
-  t.textContent = ''; t.classList.remove('is-final');
-  clearInterval(voiceTimer);
-  voiceTimer = setInterval(() => {
-    t.textContent = words.slice(0, ++i).join(' ');
-    if (i >= words.length) { clearInterval(voiceTimer); t.classList.add('is-final'); }
-  }, 180);
-}
-$('[data-voice-use]').addEventListener('click', () => {
-  dag.value = '2026-12-07';
-  start.value = '10:00';
-  slut.value = '12:00';
-  filters.personer.value = '18';
-  ['f-projektor', 'f-niveaufri'].forEach(id => (document.getElementById(id).checked = true));
-  syncFilters();
-  $('#voice-dialog').close();
-  location.hash = '#find';
-  toast('Filtre sat ud fra det, du sagde');
 });
 
 /* ---------- Mine bookinger ---------- */
@@ -418,7 +415,22 @@ $('[data-logout]').addEventListener('click', () => {
   location.href = 'login.html';
 });
 
+/* ---------- Dark mode ---------- */
+const themeButton = $('[data-theme-toggle]');
+const syncThemeButton = () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeButton.setAttribute('aria-pressed', dark);
+  themeButton.title = dark ? 'Skift til lyst tema' : 'Skift til mørkt tema';
+};
+themeButton.addEventListener('click', () => { toggleTheme(); syncThemeButton(); });
+
+// Start altid på dagens dato
+const today = new Date();
+dag.value = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  .map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
+
 if (currentUser) {
+  syncThemeButton();
   applyRole();
   syncFilters();
   syncNav();
