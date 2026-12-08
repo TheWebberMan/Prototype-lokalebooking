@@ -36,6 +36,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--canvas); min-height: 100vh; font-size: 15px; line-height: 1.45; }
+body, main, #find { display: flex; flex-direction: column; }
+main, #find { flex: 1 0 auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -160,6 +162,46 @@ ul { list-style: none; }
   color: var(--muted);
 }
 .pop__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.calendar { width: 316px; padding: 12px; }
+.calendar__head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+}
+.calendar__head strong { font-size: 15px; color: var(--green-900); }
+.calendar__head button, .calendar__days button {
+  display: grid; place-items: center; min-height: 36px;
+  padding: 0; border: 0; border-radius: 8px; background: var(--white);
+}
+.calendar__head button { width: 36px; color: var(--green-900); }
+.calendar__head button:first-child .icon { transform: rotate(90deg); }
+.calendar__head button:last-child .icon { transform: rotate(-90deg); }
+.calendar__week, .calendar__days {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+  text-align: center;
+}
+.calendar__week { margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.calendar__head button:hover, .calendar__days button:hover { background: var(--green-50); }
+.calendar__days button[aria-pressed="true"] { background: var(--green-900); color: var(--white); font-weight: 600; }
+
+.schedule { width: 350px; padding: 14px; }
+.people-pop { padding: 14px; }
+.schedule-field { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.schedule-field label { color: var(--muted); }
+.schedule-field input {
+  width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px;
+  background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-btn);
+  font-weight: 500;
+}
+.time-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.time-controls__steps { display: grid; gap: 2px; }
+.time-controls__steps button {
+  min-width: 28px; padding: 0 4px; line-height: 1;
+  background: var(--green-50); color: var(--green-900);
+  border: 0; border-radius: 6px;
+}
+.time-controls__steps button:hover { background: var(--green-100); }
+.schedule-note { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.schedule:has(input:invalid) .schedule-note { color: #b42318; }
 .opt {
   display: flex; align-items: center; gap: 10px;
   padding: 9px 10px; border-radius: 8px;
@@ -228,16 +270,34 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
    --------------------------------------------------------- */
 .results {
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: 440px minmax(0, 1fr);
   gap: 32px;
-  align-items: start;
-  padding: 28px var(--pad-x) 40px;
+  padding: 28px var(--pad-x) var(--pad-x);
 }
 
+.results__overview, .results__details { min-width: 0; }
+.results__details { display: flex; flex-direction: column; }
+.results__overview {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  /* Detaljepanelet bestemmer højden på den fælles grid-række. */
+  contain: size;
+  padding: 30px 20px 24px;
+  background: var(--white);
+  border-radius: var(--radius-panel);
+}
 .list-head h1 { font-size: 22.5px; font-weight: 700; letter-spacing: -.01em; }
 .list-head p { font-size: 14px; color: var(--green-700); margin-top: 2px; }
 
-.rooms { display: grid; gap: 17px; margin-top: 16px; border: 0; padding: 0; }
+.rooms {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 17px;
+  align-content: start; overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.rooms[hidden] { display: none; }
+.rooms-feedback { align-self: start; color: var(--muted); }
 
 .room {
   position: relative; display: block;
@@ -251,20 +311,39 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
 .room:hover { border-color: #aab6ae; }
 .room input { position: absolute; opacity: 0; pointer-events: none; }
 .room:has(input:checked) { border: 2px solid var(--green-900); padding: 14px 16px 15px; }
-.room:has(input:focus-visible) { box-shadow: var(--focus); }
+.room:has(input:focus-visible) { outline: 2px solid var(--green-900); outline-offset: -4px; }
 
-.room__name { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
-.room__meta { font-size: 14px; color: var(--muted); margin-top: 5px; }
-.room .tags { margin-top: 8px; }
+.room__heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.room__name { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.room__meta { display: block; font-size: 14px; color: var(--muted); margin-top: 5px; }
+.room .room-tags { gap: 2px; margin-top: 8px; }
+.room .room-tags__row > .icon { margin-top: 6px; }
+.room .room-tags__list { gap: 4px; padding-bottom: 2px; }
+.room .room-tags__list .tag {
+  position: relative; justify-content: center;
+  width: 28px; height: 24px; padding: 0;
+}
 
 .badge {
-  position: absolute; top: 16px; right: 16px;
+  margin-left: auto;
   height: 22px; padding: 0 8px;
   display: inline-flex; align-items: center; gap: 5px;
   background: var(--green-900); color: var(--white);
   border-radius: 4px; font-size: 12px; font-weight: 600;
 }
-.room:has(input:checked) .badge { top: 15px; right: 15px; }
+
+.room-tags { display: grid; gap: 5px; }
+.room-tags__row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px;
+}
+.room-tags__row > .icon { width: 16px; height: 16px; margin-top: 8px; color: var(--green-700); }
+.room-tags__row:first-child > .icon { color: var(--blue-700); }
+.room-tags__list {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding: 2px 0 4px; border-radius: 6px; scrollbar-width: thin;
+}
+.room-tags__list .tag { flex: none; white-space: nowrap; }
+.room-tags__list:focus-visible { outline: 2px solid var(--green-900); outline-offset: -2px; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag {
@@ -272,41 +351,27 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
   display: inline-flex; align-items: center; gap: 7px;
   border-radius: 6px; font-size: 13.5px; font-weight: 500;
 }
-.tag b { font-weight: 700; }
 .tag .icon { width: 16px; height: 16px; }
 .tag--a11y { background: var(--blue-100); color: var(--blue-700); }
 .tag--eco  { background: var(--green-100); color: var(--green-700); }
 .tag--warn { background: #fdf1e3; color: #9a4b0b; }
 
-/* Flere lokaler (ren CSS-toggle) */
-#show-all { position: absolute; opacity: 0; pointer-events: none; }
-.room--extra { display: none; }
-body:has(#show-all:checked) .room--extra { display: block; }
-.more-link {
-  display: inline-block; margin-top: 20px;
-  color: var(--green-900); font-size: 15px; font-weight: 600;
-  cursor: pointer; border-radius: 4px;
-}
-.more-link:hover { text-decoration: underline; }
-.more-link .less { display: none; }
-body:has(#show-all:checked) .more-link .less { display: inline; }
-body:has(#show-all:checked) .more-link .more { display: none; }
-#show-all:focus-visible + .more-link { box-shadow: var(--focus); }
-
 /* ---------------------------------------------------------
    Detaljepanel
    --------------------------------------------------------- */
 .detail {
-  display: none;
+  display: flex;
+  flex: 1 0 auto;
   min-height: 611px;
   flex-direction: column;
   padding: 30px 36px 56px;
   background: var(--white);
   border-radius: var(--radius-panel);
 }
+.detail[hidden] { display: none; }
 .detail h2 { font-size: 27px; font-weight: 700; letter-spacing: -.015em; }
 .detail__meta { font-size: 15px; color: var(--muted); margin-top: 6px; }
-.detail .tags { margin-top: 12px; }
+.detail .room-tags { margin-top: 12px; }
 
 .facts { margin-top: 24px; border-top: 1px solid var(--line); }
 .facts > div {
@@ -328,7 +393,7 @@ body:has(#show-all:checked) .more-link .more { display: none; }
 }
 .link-btn {
   background: none; border: 0; padding: 4px 0; border-radius: 4px;
-  color: var(--green-900); font-size: 15px; font-weight: 600;
+  color: #b42318; font-size: 15px; font-weight: 600;
 }
 .link-btn:hover { text-decoration: underline; }
 
@@ -344,14 +409,6 @@ body:has(#show-all:checked) .more-link .more { display: none; }
 .btn--primary:hover { background: #174a38; }
 .btn--ghost { background: var(--white); color: var(--green-900); border: 1.5px solid var(--green-900); }
 .btn--ghost:hover { background: var(--canvas); }
-
-/* Vis det detaljepanel, der hører til det valgte lokale (ren CSS) */
-body:has(#r-a214:checked) #d-a214,
-body:has(#r-a105:checked) #d-a105,
-body:has(#r-a208:checked) #d-a208,
-body:has(#r-a302:checked) #d-a302,
-body:has(#r-b003:checked) #d-b003,
-body:has(#r-c110:checked) #d-c110 { display: flex; }
 
 /* ---------------------------------------------------------
    Visninger (Find lokale / Mine bookinger) via :target
@@ -520,7 +577,8 @@ dialog[open] { animation: pop-in .18s ease-out; }
    Responsivt
    --------------------------------------------------------- */
 @media (max-width: 1100px) {
-  .results { grid-template-columns: 1fr; }
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .results__overview { contain: none; grid-template-rows: auto min(29rem, 65vh); }
   .detail { min-height: 0; }
   .calm { margin-left: 0; }
 }
@@ -533,11 +591,12 @@ dialog[open] { animation: pop-in .18s ease-out; }
   .filterbar { padding-top: 20px; }
   .chips { margin-top: 20px; }
   .facts > div { grid-template-columns: 1fr; gap: 6px; }
-  .detail { padding: 24px 20px 28px; }
+  .results__overview, .detail { padding: 24px 20px 28px; }
   .detail__actions { flex-direction: column-reverse; align-items: stretch; }
   dialog { padding: 24px; }
   .dlg-actions { grid-template-columns: 1fr; }
   .pop { position: fixed; left: 16px; right: 16px; top: auto; }
+  .calendar, .schedule { width: auto; }
   .pop__grid { grid-template-columns: 1fr; }
 }
 
