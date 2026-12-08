@@ -217,6 +217,9 @@ function tagRows(room, compact) {
 function renderDetail(room) {
   detail.hidden = !room;
   if (!room) return;
+  const floorPlan = $('.floor-plan', detail);
+  floorPlan.hidden = room.code !== 'a223';
+  if (floorPlan.hidden) floorPlan.open = false;
   $('#room-detail-title').textContent = room.name;
   $('.detail__meta', detail).textContent = `${room.place} · ${room.capacity} pladser`;
   $('.detail__time', detail).innerHTML = `${icon('clock')}<span>${slotText()}</span>`;

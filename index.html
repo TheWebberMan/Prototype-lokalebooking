@@ -260,6 +260,52 @@
         </div>
         <div class="room-tags"></div>
         <dl class="facts"></dl>
+        <details class="floor-plan" hidden>
+          <summary>Plantegning</summary>
+          <figure>
+            <svg viewBox="0 0 360 328" role="img" aria-labelledby="plan-title plan-description">
+              <title id="plan-title">Plantegning af A2.23 Undervisningslokale</title>
+              <desc id="plan-description">Tre vinduer langs venstre væg. Whiteboard og projektorlærred foran med en højttaler i hvert hjørne. Otte borde med fire stole hver. Indgang nederst til højre.</desc>
+              <defs>
+                <g id="plan-desk">
+                  <rect class="floor-plan__table" width="72" height="22" rx="3"/>
+                  <g class="floor-plan__chair">
+                    <rect x="11" y="-13" width="18" height="9" rx="3"/>
+                    <rect x="43" y="-13" width="18" height="9" rx="3"/>
+                    <rect x="11" y="26" width="18" height="9" rx="3"/>
+                    <rect x="43" y="26" width="18" height="9" rx="3"/>
+                  </g>
+                </g>
+                <g id="plan-speaker" class="floor-plan__speaker">
+                  <rect width="12" height="18" rx="2"/>
+                  <circle cx="6" cy="12" r="2.5"/>
+                  <circle cx="6" cy="5" r="1"/>
+                </g>
+              </defs>
+              <text x="181" y="20" text-anchor="middle">Projektorlærred</text>
+              <path class="floor-plan__guide" d="M181 24v13"/>
+              <path class="floor-plan__wall" d="M260 290H64V40h238v250h-9"/>
+              <path class="floor-plan__window" d="M64 87v32m0 33v32m0 33v32"/>
+              <path class="floor-plan__guide" d="M50 168h10"/>
+              <text x="49" y="172" text-anchor="end">Vinduer</text>
+              <path class="floor-plan__screen" d="M128 40h106"/>
+              <rect class="floor-plan__board" x="143" y="53" width="76" height="17" rx="3"/>
+              <text x="181" y="65" text-anchor="middle">Whiteboard</text>
+              <use href="#plan-speaker" x="75" y="48"/>
+              <use href="#plan-speaker" x="280" y="48"/>
+              <path class="floor-plan__guide" d="M293 57h18v18"/>
+              <text x="308" y="88" text-anchor="middle">Højttalere</text>
+              <use href="#plan-desk" x="88" y="94"/><use href="#plan-desk" x="202" y="94"/>
+              <use href="#plan-desk" x="88" y="141"/><use href="#plan-desk" x="202" y="141"/>
+              <use href="#plan-desk" x="88" y="188"/><use href="#plan-desk" x="202" y="188"/>
+              <use href="#plan-desk" x="88" y="235"/><use href="#plan-desk" x="202" y="235"/>
+              <path class="floor-plan__guide" d="M260 290v-33a33 33 0 0 1 33 33M121 271v28"/>
+              <text x="121" y="313" text-anchor="middle">32 stole</text>
+              <text x="277" y="313" text-anchor="middle">Indgang</text>
+            </svg>
+            <figcaption>Eksempel på indretning · ikke målfast</figcaption>
+          </figure>
+        </details>
       </article>
     </div>
   </section>

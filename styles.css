@@ -410,6 +410,25 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
 .facts dd { font-size: 15px; line-height: 26px; }
 .facts dd span { display: block; }
 
+.floor-plan { margin-top: 20px; }
+.floor-plan summary { color: var(--green-900); font-weight: 600; cursor: pointer; }
+.floor-plan figure {
+  max-width: 480px; margin: 12px 0 0; padding: 8px;
+  background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-card);
+}
+.floor-plan svg { display: block; width: 100%; }
+.floor-plan svg text { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.floor-plan__wall, .floor-plan__screen, .floor-plan__window, .floor-plan__guide { fill: none; }
+.floor-plan__wall { stroke: var(--ink); stroke-width: 2; }
+.floor-plan__window { stroke: var(--blue-700); stroke-width: 5; }
+.floor-plan__screen { stroke: var(--green-900); stroke-width: 5; }
+.floor-plan__guide { stroke: var(--muted); stroke-width: 1; }
+.floor-plan__table, .floor-plan__board { fill: var(--white); stroke: var(--line); }
+.floor-plan__chair { fill: var(--muted); }
+.floor-plan__speaker { fill: var(--green-900); }
+.floor-plan__speaker circle { fill: var(--on-primary); }
+.floor-plan figcaption { padding: 0 8px 6px; color: var(--muted); font-size: 13px; }
+
 .link-btn {
   background: none; border: 0; padding: 4px 0; border-radius: 4px;
   color: var(--danger); font-size: 15px; font-weight: 600;
