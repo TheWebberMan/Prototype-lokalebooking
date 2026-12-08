@@ -293,6 +293,7 @@ function fillDialog() {
   set('sub', `${fmt(s.date)} · ${s.time} · ${s.people} · ${r.place}`);
   set('link', `lokaler.ek.dk/b/${r.code}-${DAYN[s.date.getDay()]}`);
   set('checkin', s.checkin);
+  set('access', featureLabels(r.access).join(' · '));
   set('eco', featureLabels(r.sustainability).join(' · '));
   const rc = recurrence();
   set('rep', rc.text);
@@ -409,9 +410,7 @@ function applyRole() {
   $('#avatar').textContent = currentUser.initials;
   $('#avatar').title = currentUser.name;
   if (!isStudent) return;
-  // Elever må kun booke grupperum: lås lokaletype-filteret
   filters.elements.type.value = STUDENT_ROOM_TYPE;
-  $$('input[name="type"]', filters).forEach(input => (input.disabled = input.value !== STUDENT_ROOM_TYPE));
 }
 $('[data-logout]').addEventListener('click', () => {
   sessionStorage.removeItem('ekUser');

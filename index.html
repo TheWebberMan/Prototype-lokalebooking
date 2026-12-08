@@ -153,7 +153,6 @@
         </summary>
         <div class="pop">
           <div class="pop__title">Lokaletype</div>
-          <p class="student-note">Som elev kan du booke grupperum.</p>
           <label class="opt"><input type="radio" name="type" value="" checked> Alle lokaletyper</label>
           <label class="opt"><input type="radio" name="type" value="Undervisningslokale"> Undervisningslokale</label>
           <label class="opt"><input type="radio" name="type" value="Grupperum"> Grupperum</label>
@@ -316,7 +315,7 @@
      ================================================================ -->
 <section id="mine" class="mine" aria-labelledby="h-mine">
   <h1 id="h-mine">Mine bookinger</h1>
-  <p>Husk at tjekke ind senest 15 minutter efter start – ellers frigives lokalet automatisk.</p>
+  <p class="checkin">Husk at tjekke ind senest 15 minutter efter start – ellers frigives lokalet automatisk.</p>
   <div class="bookings" id="bookings">
     <article class="booking" data-booking-id="demo">
       <div>
@@ -368,7 +367,8 @@
 
     <ul class="notes">
       <li class="checkin"><svg class="icon"><use href="#i-clock"/></svg><span>Tjek ind senest <span data-f="checkin">10:15</span>, ellers frigives lokalet automatisk.</span></li>
-      <li class="eco" data-f="eco-li"><svg class="icon"><use href="#i-leaf"/></svg><span data-f="eco">Rigtig størrelse og samlet med andre bookinger i Bygning A.</span></li>
+      <li class="access"><svg class="icon" aria-hidden="true"><use href="#i-a11y"/></svg><span><strong>Tilgængelighed</strong><br><span data-f="access"></span></span></li>
+      <li class="eco"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span><strong>Bæredygtighed</strong><br><span data-f="eco"></span></span></li>
     </ul>
 
     <div class="dlg-actions">
@@ -383,8 +383,8 @@
     <p>Du får en kvittering i Outlook, og holdet kan åbne linket.</p>
     <dl class="receipt">
       <dt>Hvornår</dt><dd data-f="when"></dd>
-      <dt>Gentagelse</dt><dd data-f="rep2"></dd>
-      <dt>Tjek ind</dt><dd>Senest <span data-f="checkin">10:15</span></dd>
+      <dt class="receipt__repeat">Gentagelse</dt><dd class="receipt__repeat" data-f="rep2"></dd>
+      <dt class="checkin">Tjek ind</dt><dd class="checkin">Senest <span data-f="checkin">10:15</span></dd>
     </dl>
     <div class="dlg-actions">
       <button class="btn btn--ghost" type="button" data-close>Luk</button>
