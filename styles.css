@@ -33,7 +33,7 @@
   --shadow-pop: 0 12px 32px rgba(19, 30, 55, .14), 0 2px 6px rgba(19, 30, 55, .06);
 
   --pad-x: 40px;
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -221,16 +221,18 @@ ul { list-style: none; }
 /* Rolig tidspunkt */
 .calm { margin-left: auto; position: relative; }
 .calm > summary {
-  list-style: none; cursor: pointer;
-  height: 32px; padding: 0 12px;
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--brand-tint); color: var(--brand-text);
-  border-radius: 6px; font-size: 13.5px; font-weight: 500;
+  list-style: none; cursor: pointer; user-select: none;
+  height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--brand-subtle); color: var(--brand-primary);
+  border: 1.5px solid var(--brand-primary); border-radius: var(--radius-pill);
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+  transition: background-color .15s;
 }
+.calm > summary:hover, .calm[open] > summary { background: var(--brand-tint); }
 .calm > summary::-webkit-details-marker { display: none; }
 .calm > summary .icon { width: 18px; height: 18px; }
 .calm .pop { left: auto; right: 0; width: 320px; padding: 18px; }
-.calm .pop p { font-size: 14px; color: var(--muted); }
 .calm .pop strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
 .calm .pop .meter { display: flex; gap: 4px; align-items: flex-end; height: 44px; margin: 14px 0 6px; }
 .calm .pop .meter span { flex: 1; background: var(--line); border-radius: 3px 3px 0 0; }
@@ -302,7 +304,9 @@ body:has(.filter--multi input:checked) .chips-empty { display: none; }
   border-radius: var(--radius-panel);
 }
 .list-head h1 { font-size: 22.5px; font-weight: 700; letter-spacing: -.01em; }
-.list-head p { font-size: 14px; color: var(--brand-text); margin-top: 2px; }
+.list-head p { margin-top: 6px; }
+.results-count { display: block; font-size: 18px; font-weight: 700; color: var(--brand-text); }
+.list-head p span { display: block; font-size: 15px; color: var(--ink); margin-top: 2px; }
 
 .rooms {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 17px;
@@ -569,7 +573,13 @@ dialog[open] { animation: pop-in .18s ease-out; }
 .receipt dt { color: var(--muted); }
 .receipt dd { font-weight: 500; }
 .mine > .checkin, .notes li.checkin, .receipt .checkin { color: var(--brand-text); }
-.step-done .dlg-actions { grid-template-columns: 1fr 1fr; }
+.step-done .checkin-note {
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-top: 14px; padding: 0 2px; text-align: left;
+  color: var(--brand-text); font-size: 13.5px; line-height: 1.5;
+}
+.checkin-note[hidden] { display: none; }
+.checkin-note .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 
 
 /* Rapportér-dialog */
@@ -601,8 +611,7 @@ dialog[open] { animation: pop-in .18s ease-out; }
 @media (max-width: 1100px) {
   .results { grid-template-columns: minmax(0, 1fr); }
   .results__overview { contain: none; grid-template-rows: auto min(29rem, 65vh); }
-  .detail { min-height: 0; }
-  .calm { margin-left: 0; }
+  .detail { min-height: 0; scroll-margin-top: 16px; }
 }
 @media (max-width: 760px) {
   :root { --pad-x: 16px; }
@@ -621,6 +630,23 @@ dialog[open] { animation: pop-in .18s ease-out; }
   .pop { position: fixed; left: 16px; right: 16px; top: auto; }
   .calendar, .schedule { width: auto; }
   .pop__grid { grid-template-columns: 1fr; }
+
+  /* Filtre: lange værdier (lokaletype, tilgængelighed) får hele bredden */
+  .filter--date { order: 1; } .filter--time { order: 2; }
+  .filter--people { order: 3; } .filter--equip { order: 4; }
+  .filter--type { order: 5; flex-basis: 100%; } .filter--a11y { order: 6; flex-basis: 100%; }
+  .calm { order: -1; flex-basis: 100%; margin-bottom: 4px; }
+  .calm > summary { width: 100%; justify-content: center; }
+
+  /* Tags i detaljepanelet ombrydes i stedet for at scrolle ud over kanten */
+  .detail .room-tags__list { flex-wrap: wrap; overflow: visible; }
+
+  /* Mine bookinger: indhold over knapper, knapper i fuld bredde */
+  .mine { padding-top: 28px; }
+  .booking { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px; }
+  .booking--new { padding: 17px; }
+  .booking .btn { height: 44px; }
+  .booking .tag { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -674,7 +700,7 @@ dialog[open] { animation: pop-in .18s ease-out; }
 
 /* Elever kan ikke lave intervalbooking */
 [data-role="student"] .rep-group,
-[data-role="student"] .receipt__repeat { display: none; }
+[data-role="student"] .teacher-only { display: none; }
 
 /* ---------------------------------------------------------
    Dark mode-knap
@@ -744,11 +770,22 @@ dialog[open] { animation: pop-in .18s ease-out; }
 .action-stack { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
 .action-stack .link-btn { font-size: 14px; }
 .action-stack .btn { width: 100%; }
+.action-row { display: flex; gap: 8px; width: 100%; }
+.action-row .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.booking .action-stack { width: 240px; }
+.booking .btn:disabled { opacity: .55; cursor: default; }
+.tag--checkin.tag--done { background: var(--brand-tint); color: var(--brand-text); }
+.step-done { position: relative; }
+.step-done__close { position: absolute; top: -4px; right: -4px; margin: 0; }
 @media (max-width: 760px) {
   .detail__head .action-stack { width: 100%; }
+  .booking .action-stack { width: 100%; }
 }
 
 /* Menupunkterne bruger #find / #mine. Uden dette scroller browseren
    sektionen op til toppen, så headeren forsvinder ud af skærmen.
    En stor scroll-margin får siden til altid at blive stående øverst. */
 #find, #mine { scroll-margin-top: 100vh; }
+@media (max-width: 400px) {
+  .filter--date, .filter--time { flex-basis: 100%; }
+}

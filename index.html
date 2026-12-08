@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EK Lokaler – Find og book lokale</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="theme.js"></script>
   <script src="auth.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -99,7 +96,7 @@
       <details class="filter filter--time" name="filter">
         <summary>
           <svg class="icon"><use href="#i-clock"/></svg>
-          <span class="filter__label" id="time-value">08:00–09:00</span>
+          <span class="filter__label" id="time-value">09:00–10:00</span>
           <svg class="icon chev"><use href="#i-chev"/></svg>
         </summary>
         <div class="pop schedule" id="schedule">
@@ -107,7 +104,7 @@
             <div class="schedule-field">
               <label for="booking-start">Starttid</label>
               <div class="time-controls">
-                <input type="text" id="booking-start" name="start" value="08:00" placeholder="TT:MM"
+                <input type="text" id="booking-start" name="start" value="09:00" placeholder="TT:MM"
                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 <div class="time-controls__steps">
                   <button type="button" data-hour="1" aria-label="Starttid en time frem">▴</button>
@@ -118,7 +115,7 @@
             <div class="schedule-field">
               <label for="booking-slut">Sluttid</label>
               <div class="time-controls">
-                <input type="text" id="booking-slut" name="slut" value="09:00" placeholder="TT:MM"
+                <input type="text" id="booking-slut" name="slut" value="10:00" placeholder="TT:MM"
                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
                 <div class="time-controls__steps">
                   <button type="button" data-hour="1" aria-label="Sluttid en time frem">▴</button>
@@ -197,18 +194,6 @@
         </div>
       </details>
 
-      <details class="calm" name="filter">
-        <summary><svg class="icon"><use href="#i-leaf"/></svg>Roligt tidspunkt på campus</summary>
-        <div class="pop">
-          <strong>Tirsdag 8–10 er campus roligst</strong>
-          <p>Der er 60 % færre bookinger end mandag formiddag. Samler vi undervisningen dér, kan Bygning C holdes lukket.</p>
-          <div class="meter" aria-hidden="true">
-            <span style="height:85%"></span><span class="is-low" style="height:30%"></span><span style="height:65%"></span><span style="height:90%"></span><span style="height:55%"></span>
-          </div>
-          <div class="meter-labels" aria-hidden="true"><span>Man</span><span>Tir</span><span>Ons</span><span>Tor</span><span>Fre</span></div>
-          <button class="btn btn--ghost" type="button" style="height:40px;width:100%;font-size:14px" data-calm>Vælg tir. 8. dec · 8–10</button>
-        </div>
-      </details>
     </form>
 
     <!-- Valgte filtre som chips: klik fjerner (ren CSS – chippen er en label til checkboxen) -->
@@ -229,6 +214,17 @@
       <label class="chip" for="f-haeve">Hæve-sænkebord <svg class="icon icon--xs"><use href="#i-x"/></svg><span class="sr-only">Fjern</span></label>
       <button class="clear-all" type="button" data-clear>Ryd alle</button>
       <span class="chips-empty">Ingen krav til udstyr eller tilgængelighed valgt.</span>
+      <details class="calm" name="filter">
+        <summary><svg class="icon"><use href="#i-clock"/></svg>Se rolige tidspunkter på campus</summary>
+        <div class="pop">
+          <strong>Tirsdag 8–10 er campus roligst</strong>
+          <div class="meter" aria-hidden="true">
+            <span style="height:85%"></span><span class="is-low" style="height:30%"></span><span style="height:65%"></span><span style="height:90%"></span><span style="height:55%"></span>
+          </div>
+          <div class="meter-labels" aria-hidden="true"><span>Man</span><span>Tir</span><span>Ons</span><span>Tor</span><span>Fre</span></div>
+          <button class="btn btn--ghost" type="button" style="height:40px;width:100%;font-size:14px" data-calm>Vælg tir. 8. dec · 8–10</button>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -237,7 +233,7 @@
     <div class="results__overview">
       <div class="list-head">
         <h1>Lokaler</h1>
-        <p id="results-summary" aria-live="polite">Sorteret efter bedste match til dine kriterier</p>
+        <p id="results-summary" aria-live="polite"><strong class="results-count"></strong><span>Sorteret efter bedste match til dine kriterier</span></p>
       </div>
 
       <div class="rooms" role="group" aria-label="Vælg lokale"></div>
@@ -261,6 +257,7 @@
         <dl class="facts"></dl>
         <details class="floor-plan" hidden>
           <summary>Plantegning</summary>
+          <template id="floor-plan-tpl">
           <figure>
             <svg viewBox="0 0 360 328" role="img" aria-labelledby="plan-title plan-description">
               <title id="plan-title">Plantegning af A2.23 Undervisningslokale</title>
@@ -304,6 +301,7 @@
             </svg>
             <figcaption>Eksempel på indretning · ikke målfast</figcaption>
           </figure>
+          </template>
         </details>
       </article>
     </div>
@@ -322,11 +320,14 @@
         <h3>B0.03 Studie</h3>
         <p>Tor. 10. dec · 13–15 · 12 personer · Bygning B, stueplan</p>
         <div class="tags">
-          <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg>Tjek ind senest 13:15</span>
+          <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg><span data-t="checkin">Tjek ind senest 13:15</span></span>
         </div>
       </div>
       <div class="action-stack">
-        <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+        <div class="action-row">
+          <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+          <button class="btn btn--primary" type="button" data-checkin>Tjek ind</button>
+        </div>
         <button class="link-btn" type="button" data-report>Rapportér et problem</button>
       </div>
     </article>
@@ -378,18 +379,20 @@
   </form>
 
   <div class="step-done" role="status">
+    <button class="close step-done__close" type="button" data-close aria-label="Luk"><svg class="icon"><use href="#i-x"/></svg></button>
     <div class="done-icon"><svg class="icon"><use href="#i-check"/></svg></div>
     <h2><span data-f="name">A2.14 Grupperum Lys</span> er booket</h2>
     <p>Du får en kvittering i Outlook, og holdet kan åbne linket.</p>
     <dl class="receipt">
       <dt>Hvornår</dt><dd data-f="when"></dd>
-      <dt class="receipt__repeat">Gentagelse</dt><dd class="receipt__repeat" data-f="rep2"></dd>
+      <dt class="teacher-only">Gentagelse</dt><dd class="teacher-only" data-f="rep2"></dd>
       <dt class="checkin">Tjek ind</dt><dd class="checkin">Senest <span data-f="checkin">10:15</span></dd>
     </dl>
-    <div class="dlg-actions">
-      <button class="btn btn--ghost" type="button" data-close>Luk</button>
-      <a class="btn btn--primary" href="#mine" data-close style="text-decoration:none">Se mine bookinger</a>
-    </div>
+    <!-- Kun ved grupperum -->
+    <p class="checkin-note" data-group-alert hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+      <span>Tjek ind senest 15 minutter efter start via <strong>Mine bookinger</strong>. Husk også at tjekke ud, når I forlader lokalet.</span>
+    </p>
   </div>
 </dialog>
 
@@ -433,11 +436,14 @@
       <p data-t="meta"></p>
       <div class="tags">
         <span class="tag tag--checkin"><svg class="icon"><use href="#i-clock"/></svg><span data-t="checkin"></span></span>
-        <span class="tag tag--a11y" data-t="rep"></span>
+        <span class="tag tag--a11y teacher-only" data-t="rep"></span>
       </div>
     </div>
     <div class="action-stack">
-      <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+      <div class="action-row">
+        <button class="btn btn--ghost" type="button" data-cancel>Annuller</button>
+        <button class="btn btn--primary" type="button" data-checkin>Tjek ind</button>
+      </div>
       <button class="link-btn" type="button" data-report>Rapportér et problem</button>
     </div>
   </article>
